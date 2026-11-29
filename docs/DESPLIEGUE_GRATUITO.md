@@ -21,16 +21,21 @@ el pronostico Random Forest puede necesitar mas memoria. Neon Free tiene cuotas.
    $psql = "C:\Program Files\PostgreSQL\19\bin\psql.exe"
    # Sustituye SOLO el host por el que te ofrece Neon; no copies contrasenas aqui:
    $hostNeon = "ep-REEMPLAZAR.us-east-2.aws.neon.tech"
-   & $psql "host=$hostNeon port=5432 dbname=nova_intelligence user=neondb_owner sslmode=require" -v ON_ERROR_STOP=1 -f "database/install.sql"
+   & $psql "host=$hostNeon port=5432 dbname=nova_intelligence user=neondb_owner sslmode=require" -v ON_ERROR_STOP=1 -f "database/install_neon.sql"
    if ($LASTEXITCODE -ne 0) { throw "Instalacion fallida. Revisa salida; NO ejecutes reset.sql." }
    & $psql "host=$hostNeon port=5432 dbname=nova_intelligence user=neondb_owner sslmode=require" -v ON_ERROR_STOP=1 -f "database/neon_passwords.sql"
    if ($LASTEXITCODE -ne 0) { throw "Configuracion de roles fallida." }
    ```
    `psql` pedira la contrasena de `neondb_owner` cuando sea necesario.
-   Al fijar claves `nova_app`, `nova_etl`, `nova_bi`, el segundo
-   script las pide de manera interactiva. **No pegues claves en capturas o chat**.
+   El segundo script **NO solicita claves definitivas**: inicia cada rol NOLOGIN
+   con una clave temporal aleatoria desconocida, valida LOGIN y termina.
+   **Accion obligatoria inmediata:** abre Neon Console > rama production > Roles,
+   selecciona **Reset password** para cada rol: `nova_app`, `nova_etl`, `nova_bi`.
+   Guarda las tres nuevas claves generadas por Neon en un gestor de contrasenas.
+   No publiques contrasenas ni URLs completas en capturas, chats ni GitHub.
+   No utilices `\\password` de psql con Neon: envia hash SCRAM y causa error HTTP 400.
 
-`install.sql` esta protegido para no ejecutarse dos veces: verifica el
+`install_neon.sql` esta protegido para no ejecutarse dos veces: verifica el
 nombre de la base y que aun no existan los esquemas.
 Las vistas e indices se crean con el usuario propietario de Neon.
 Si falla por falta de permisos (por ejemplo, CREATE ROLE), detente.
