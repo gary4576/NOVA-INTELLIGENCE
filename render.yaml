@@ -1,0 +1,43 @@
+# NOVA Intelligence — Render Free + Neon Free
+# Antes de desplegar: instalar la base de datos NOVA en Neon y crear roles con contrasenas diferentes.
+# Los secretos se introducen en el panel privado de Render, nunca en GitHub.
+services:
+  - type: web
+    name: nova-intelligence
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "1"
+      - key: PGSSL
+        value: "true"
+      - key: PGPORT
+        value: "5432"
+      - key: PGHOST
+        sync: false
+      - key: PGDATABASE
+        value: nova_intelligence
+      - key: PGUSER
+        value: nova_app
+      - key: PGPASSWORD
+        sync: false
+      - key: NOVA_ETL_PASSWORD
+        sync: false
+      - key: NOVA_PYTHON_URL
+        value: http://127.0.0.1:8001
+      - key: REGISTRATION_ENABLED
+        value: "false"
+      - key: REGISTRATION_INVITE_CODE
+        sync: false
+      - key: ALLOW_ADMIN_CREATION
+        value: "false"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NOVA_SERVICE_KEY
+        generateValue: true
