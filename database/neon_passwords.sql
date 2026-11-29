@@ -1,41 +1,50 @@
--- NOVA Intelligence | configuración interactiva de cuentas para Neon
--- EJECUTAR SOLO en la base REMOTA nova_intelligence, despues de install.sql:
--- psql "host=HOST_REMOTO port=5432 dbname=nova_intelligence user=neondb_owner sslmode=require" -f database/neon_passwords.sql
---
--- Las contrasenas se escriben en el prompt de psql (NO aqui, NO en GitHub).
--- A diferencia de passwords.sql, esta version no lee pg_authid, que es
--- una tabla de sistema con acceso restringido en algunos servicios gestionados.
+-- NOVA Intelligence | Bootstrap seguro de contrasenas para Neon
+-- Ejecutar SOLO en la base remota nova_intelligence despues de install_neon.sql.
+-- CORRECCION: psql \password envia un hash SCRAM; Neon REQUIERE plaintext en ALTER ROLE.
+-- Este script genera UNA CLAVE TEMPORAL ALEATORIA DESCONOCIDA para cada rol NOLOGIN
+-- y permite LOGIN. NO muestra ni almacena la clave; hay que ROTARLA en Neon Console.
+-- Neon Console -> proyecto -> rama production -> Roles -> Reset password.
+-- La contrasena definitiva se revela SOLO en el panel de Neon, nunca en GitHub.
+-- Seguro de re-ejecutar: omite roles que ya tengan LOGIN (no rota credenciales existentes).
 \set ON_ERROR_STOP on
+\set ECHO none
 
 SELECT current_database() = 'nova_intelligence' AS db_ok \gset
 \if :db_ok
 \else
-  \echo 'ERROR: conectate a la base remota nova_intelligence. No se cambiaron roles.'
+  \echo 'ERROR: debes usar la base nova_intelligence. No se hizo nada.'
   \quit 3
 \endif
 
--- Estas tres cuentas ya deben existir como NOLOGIN tras install.sql.
-SELECT count(*) = 3 AS roles_ok FROM pg_roles
-WHERE rolname IN ('nova_app', 'nova_etl', 'nova_bi') \gset
+SELECT count(*) = 3 AS roles_ok
+FROM pg_roles WHERE rolname IN ('nova_app','nova_etl','nova_bi') \gset
 \if :roles_ok
 \else
-  \echo 'ERROR: primero ejecuta database/install.sql para crear los roles.'
+  \echo 'ERROR: faltan roles. Primero instala database/install_neon.sql.'
   \quit 3
 \endif
 
-\echo 'Introduce 3 contrasenas DISTINTAS y seguras. No las publiques.'
-\echo '1/3: cuenta web nova_app'
-\password nova_app
-\echo '2/3: servicio de importacion/prediccion nova_etl'
-\password nova_etl
-\echo '3/3: cuenta de solo lectura opcional nova_bi'
-\password nova_bi
+\echo 'Inicializando roles NOLOGIN con claves temporales aleatorias de un solo uso...'
+-- gen_random_uuid() es una funcion incorporada de PostgreSQL moderno.
+-- Dos UUID aleatorios producen una clave hexadecimal de alta entropia; la clave
+-- temporal no se imprime y debe invalidarse en el panel de Neon inmediatamente.
+-- \gexec envia el ALTER ROLE resultante con el literal en claro que Neon exige.
+SELECT format(
+  'ALTER ROLE %I WITH LOGIN PASSWORD %L',
+  rolname,
+  md5(gen_random_uuid()::text) || md5(gen_random_uuid()::text)
+)
+FROM pg_roles
+WHERE rolname IN ('nova_app','nova_etl','nova_bi')
+  AND NOT rolcanlogin
+ORDER BY rolname
+\gexec
 
-ALTER ROLE nova_app LOGIN;
-ALTER ROLE nova_etl LOGIN;
-ALTER ROLE nova_bi LOGIN;
-
+\echo 'Comprobando que los roles pueden iniciar sesion (claves temporales NO USABLES):'
 SELECT rolname, rolcanlogin
-FROM pg_roles WHERE rolname IN ('nova_app', 'nova_etl', 'nova_bi')
+FROM pg_roles
+WHERE rolname IN ('nova_app','nova_etl','nova_bi')
 ORDER BY rolname;
-\echo 'Listo: guarda las claves en tu gestor de contrasenas, no en SQL.'
+
+\echo 'OBLIGATORIO: en Neon Console -> Roles -> Reset password, rota los TRES roles.'
+\echo 'Guarda sus claves definitivas privadas. No copies credenciales a chats ni GitHub.'
