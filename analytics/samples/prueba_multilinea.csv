@@ -1,0 +1,3 @@
+﻿"numero_documento","linea","fecha","sku","producto_nombre","categoria","cliente_codigo","cliente_nombre","cliente_tipo","vendedor_codigo","vendedor_nombre","region","cantidad","precio_unitario","descuento","importe_total"
+"IMP-NOVA-20261129-01","1","2026-11-29","NOV-ABA-001","Arroz Extra 5 kg","Abarrotes","CLI-0001","Cliente Simulado 0001","MINORISTA","VEN-01","Vendedor Simulado 01","Lima Metropolitana","2","24.90","0.00","49.80"
+"IMP-NOVA-20261129-01","2","2026-11-29","NOV-BEB-002","Gaseosa Cola 1.5 L","Bebidas","CLI-0001","Cliente Simulado 0001","MINORISTA","VEN-01","Vendedor Simulado 01","Lima Metropolitana","3","6.90","0.00","20.70"

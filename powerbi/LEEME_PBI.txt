@@ -1,0 +1,6 @@
+FASE 7 COMPLETA (ARCHIVOS DE APOYO)
+1) Abre GUIA_FASE7_COMPLETA.md.
+2) Conecta Power BI Desktop a PostgreSQL con nova_bi.
+3) Si quieres las vistas de pronostico y calidad ETL, ejecuta powerbi/sql/vistas_fase7.sql como postgres en nova_intelligence.
+4) Crea y guarda tu .pbix en esta carpeta.
+5) El proyecto entrega GUIA + SQL + DAX + Power Query; NO un PBIX ya generado ni embedding publicado.

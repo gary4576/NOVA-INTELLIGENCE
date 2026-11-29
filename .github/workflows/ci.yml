@@ -1,0 +1,24 @@
+name: NOVA CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: cd server && npm install --no-audit --no-fund
+      - run: cd server && npm test
+      - run: node --check frontend/assets/app.js && node --check server/src/index.js
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.14'}
+      - run: pip install -r analytics/requirements.txt
+      - run: python -m pytest analytics/tests -q

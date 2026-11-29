@@ -1,0 +1,4 @@
+numero_documento,linea,fecha,sku,producto_nombre,categoria,cliente_codigo,cliente_nombre,cliente_tipo,vendedor_codigo,vendedor_nombre,region,cantidad,precio_unitario,descuento,importe_total
+IMP-202611-001,1,2026-11-03,NOV-ABA-001,Arroz Extra 5 kg,Abarrotes,CLI-0001,Cliente Simulado 0001,MINORISTA,VEN-01,Vendedor Simulado 01,Lima Metropolitana,2,24.90,0.00,49.80
+IMP-202611-001,2,2026-11-03,NOV-BEB-002,Gaseosa Cola 1.5 L,Bebidas,CLI-0001,Cliente Simulado 0001,MINORISTA,VEN-01,Vendedor Simulado 01,Lima Metropolitana,3,6.90,0.00,20.70
+IMP-202611-002,1,2026-11-04,NOV-LAC-002,Yogurt Natural 1 L,Lácteos y Derivados,CLI-0002,Cliente Simulado 0002,MAYORISTA,VEN-02,Vendedor Simulado 02,Costa Norte,5,8.90,2.00,42.50

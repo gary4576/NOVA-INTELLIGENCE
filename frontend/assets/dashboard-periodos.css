@@ -1,0 +1,10 @@
+/* NOVA Fase 8 — elementos de cobertura de datos; hereda el tema existente. */
+.dashboard-coverage{margin-top:14px;display:flex;align-items:flex-start;gap:10px;max-width:100%;padding:12px 14px;border-radius:9px;font-size:11px;line-height:1.55;background:#222742;color:#dfe2ff;border:1px solid #4b5279}
+.dashboard-coverage::before{content:'ⓘ';font-size:16px;font-weight:700;color:#7dd6d2;line-height:1.1}
+.dashboard-coverage.is-warning{background:#322b25;color:#ffe1b5;border-color:#9c7636}
+.dashboard-coverage.is-warning::before{content:'⚠';color:#ffd078}
+.dashboard-coverage.is-ok{background:#1c302d;color:#b5eee3;border-color:#326659}
+.dashboard-coverage.is-ok::before{content:'✓';color:#69d9bb}
+#filterOrigin{min-width:140px}
+#dashboardSourceTag{white-space:normal;line-height:1.5;max-width:240px;text-align:center}
+@media (max-width:800px){.dashboard-coverage{font-size:11px}#filterOrigin{width:100%}}

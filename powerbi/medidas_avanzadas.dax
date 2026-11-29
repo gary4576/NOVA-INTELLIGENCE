@@ -1,0 +1,36 @@
+-- POWER BI DAX | Crear UNA medida a la vez en la tabla de medidas.
+-- Previo: importa las 6 vistas principales; las tablas se deben llamar v_... (como en Navegador).
+-- Evita sumar DISTINCTCOUNT por región o categoría: una transacción puede tener varios productos.
+
+Ventas Netas = SUM('v_fact_ventas'[importe_total])
+Ventas Brutas = SUM('v_fact_ventas'[importe_bruto])
+Descuentos S/ = SUM('v_fact_ventas'[descuento])
+Unidades = SUM('v_fact_ventas'[cantidad])
+Transacciones = DISTINCTCOUNT('v_fact_ventas'[numero_documento])
+Ticket Promedio = DIVIDE([Ventas Netas],[Transacciones])
+Porcentaje Descuento = DIVIDE([Descuentos S/],[Ventas Brutas])
+Productos Vendidos = DISTINCTCOUNT('v_fact_ventas'[id_producto])
+
+Ventas Mes Anterior = CALCULATE([Ventas Netas],DATEADD('v_dim_calendario'[fecha],-1,MONTH))
+Var Mensual S/ = [Ventas Netas]-[Ventas Mes Anterior]
+Var Mensual % = DIVIDE([Var Mensual S/],[Ventas Mes Anterior])
+Ventas Año Anterior = CALCULATE([Ventas Netas],SAMEPERIODLASTYEAR('v_dim_calendario'[fecha]))
+Var Interanual % = DIVIDE([Ventas Netas]-[Ventas Año Anterior],[Ventas Año Anterior])
+
+Participacion Producto % = DIVIDE([Ventas Netas],CALCULATE([Ventas Netas],ALLSELECTED('v_dim_producto'[id_producto])))
+Ranking Producto = RANKX(ALLSELECTED('v_dim_producto'[id_producto]),[Ventas Netas],,DESC,DENSE)
+
+-- Para segmentación por fuente, crear slicer con v_fact_ventas[origen_dato].
+-- Las medidas dinámicas incluyen lo que el filtro de origen deja visible.
+-- El ABC exacto (incluyendo producto que cruza 80 % en A) se realiza en la web con SQL.
+-- Para un informe ABC en Power BI, crear una tabla por producto ordenada por [Ventas Netas] y
+-- mostrar [Participacion Producto %] y [Ranking Producto], o implementar una medida acumulada validada.
+
+-- Vistas Fase 7 opcionales (powerbi/sql/vistas_fase7.sql):
+-- Nuevas medidas si importas v_evaluacion_modelos y v_resumen_etl:
+-- Usar v_evaluacion_modelos[wape] como porcentaje NUMÉRICO en puntos 0-100: no formatearlo %
+-- directamente sin dividir por 100. Las medidas de WAPE NO son aditivas entre series.
+WAPE Medio Referencial = AVERAGE('v_evaluacion_modelos'[wape])
+Importaciones Procesadas = SUM('v_resumen_etl'[procesados])
+Registros Rechazados = SUM('v_resumen_etl'[rechazados])
+Tasa Rechazo = DIVIDE([Registros Rechazados],[Importaciones Procesadas])

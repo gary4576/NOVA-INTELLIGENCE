@@ -1,0 +1,28 @@
+-- Medidas para crear en Power BI Desktop tras importar bi.v_fact_ventas.
+-- Una medida por vez. Power BI en español puede requerir ; en vez de , según configuración regional.
+
+Ventas Netas = SUM('v_fact_ventas'[importe_total])
+
+Ventas Brutas = SUM('v_fact_ventas'[importe_bruto])
+
+Descuentos = SUM('v_fact_ventas'[descuento])
+
+Unidades Vendidas = SUM('v_fact_ventas'[cantidad])
+
+Transacciones = DISTINCTCOUNT('v_fact_ventas'[numero_documento])
+
+Ticket Promedio = DIVIDE([Ventas Netas], [Transacciones])
+
+Ventas Mes Anterior = CALCULATE([Ventas Netas], DATEADD('v_dim_calendario'[fecha], -1, MONTH))
+
+Crecimiento Mensual % = DIVIDE([Ventas Netas] - [Ventas Mes Anterior], [Ventas Mes Anterior])
+
+Ventas Año Anterior = CALCULATE([Ventas Netas], SAMEPERIODLASTYEAR('v_dim_calendario'[fecha]))
+
+Crecimiento Interanual % = DIVIDE([Ventas Netas] - [Ventas Año Anterior], [Ventas Año Anterior])
+
+-- Notas:
+-- 1) Marca v_dim_calendario como tabla de fechas usando la columna fecha.
+-- 2) Configura relaciones 1:* por ID numéricos con sentido único desde las dimensiones.
+-- 3) Formatea ventas como moneda PEN y crecimiento como porcentaje.
+-- 4) La columna origen_dato permite diferenciar SIMULADO de IMPORTADO.
