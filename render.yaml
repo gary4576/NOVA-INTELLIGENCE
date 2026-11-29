@@ -32,7 +32,7 @@ services:
       - key: NOVA_PYTHON_URL
         value: http://127.0.0.1:8001
       - key: REGISTRATION_ENABLED
-        value: "false"
+        value: "true"
       - key: REGISTRATION_INVITE_CODE
         sync: false
       - key: ALLOW_ADMIN_CREATION
